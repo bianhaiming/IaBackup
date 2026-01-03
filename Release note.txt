@@ -1,0 +1,164 @@
+			Backup IA for Windows
+V1.2
+（under way）
+* 将所有的备份日志集中存放在.\backlog文件夹中
+* 将组态文件移至 .\cfg 文件夹中
+* 为了适应升级项目中增减工作站的操作，从标准文件组态（WS_list）中删除如下文件：
+	d:\etc\wpcplns
+	d:\etc\cplns
+* 程序修改，在线备份需要考虑到升级IA版本可能造成的影响，如CIOCFG目录恢复方案，及在线升级指导。
+
+
+V1.1
+
+
+
+V1.0  (Nov.19.2015)
+* 修复问题：重复CIO备份。
+* 增加控制器FCP280的SAVEALL备份
+* 备份程序：增加控制器的IMAGE和MAP文件，FBM的IOM文件的备份。
+* Restore脚本相应修改：
+  当从XP升级到WIN 7机器使用在线恢复会导致WIN 7的ICC无法打开，是将CIOCFG文件覆盖恢复时的问题。故在恢复前，先将新的CIOCFG文件备份下，然后再恢复。
+
+
+
+V0.6  (May.9.2015)
+* 增加判断 IACTRL 组件，以适应WIN 7平台 ICC备份
+* 增加判断FCP280
+* 增加对FCP270单CP配置的情况下，也进行SAVEALL
+* 增加对USB报警键盘最一栏的组态文件备份 D:\usr\fox\wp\bin\cpkeytable.cfg
+
+
+
+
+
+
+V0.55  （Aug.2010）
+*
+*修正标准组态列表中不正确的条目d:\opt\custmoer（应当为d:\opt\customer）。
+当前已经问题：
+&&已知问题：无法备份带有空格的目录如 d:\t1 t2 。尝试在"aaa" 的格式时，发现如果有统配符(*)会出现问题，故放弃修改！
+
+
+
+V0.54 (June.20.2010)
+* 继续增加标准组态列表
+	相关foxview
+	d:\usr\fox\wp\data\fontdef.dat
+	d:\usr\fox\wp\data\colordef.dat
+	d:\usr\fox\wp\data\dspblock.dat
+	d:\usr\fox\wp\data\dsppdef.dat
+* 优化程序目录结构，将所有的备份文件放在backup\，将历史库备份文件放在hist\
+* 更新quick start及readme 文档
+* 修正后备文件名错误问题
+	将错误的命名old.z  改正为old.zip
+* 修正restore.bat 的致命错误
+	由于前个版本将压缩模式改为zip的格式，在restore程序中造成了些严重的错误，该版本修改这些错误。
+
+
+
+
+V0.52 (Mar 30 2010)
+* 增加标准组态列表
+	第二foxview
+	d:\usr\fox\wp\data\2nd_fv
+	d:\usr\fox\wp\data\fv_cmds
+	报表
+	c:\rpt_pkg\reports
+	c:\rpt_pkg\report_templates	
+* 针对IA8.2一些版本中无法使用compress进行压缩，故仍然使用7z的压缩方式。并相应修改恢复程序。
+* 修正backup中一些小bug
+* 美化log文件
+	
+
+v0.5 (Mar ) －　服务部公共测试版
+* 修正backup log结构
+
+
+V0.46 (Mar.17.2010)- 象象建议第3版
+* 增加backup运行前的提示
+* 增加标准组态文件列表如下:
+	d:\opt\plc50
+	d:\opt\fox\displib\Markers
+* 在restore环境文件前先清空/opt/fox/env，以避免出现多余的环境名。
+* 增加quick start中关于标准组态存放在非标准位置时的提示。
+* 修正backup log中的一些错误
+* 在debug模式中增加收集IA版本信息
+
+
+V0.45 (Mar.14.2010)
+* 在backup程序中增加 -debug参数。收集运行数据，用于程序的改进
+* 增加对CP60 、CP40、CP40B、MG30B的支持
+
+
+v0.4 (Mar.12.2010) - TAC 内部测试版
+* 增加quickstart手册
+* 第一次增加标准组态文件列表，感谢服务的兄弟们。今后的版本会继续添加
+	d:\etc\wpcplns
+	d:\etc\cplns
+	d:\etc\fox\dateform
+	d:\opt\aim\examples\maxima.inp
+	d:\opt\fox\ais\bin\aisstart
+	d:\opt\fox\ais\bin\an_init.tcp
+	d:\opt\fox\ais\bin\*.dat
+
+
+v0.35  (Mar.06.2010)   
+* 增加恢复日志
+* 增加说明使用文档
+
+
+V0.31 (Feb.28.2010)     ---象象建议版2
+* 备份文件复制到目标站的固定目录(D:\opt\BACKUPIA)，取消目标站的目录的选择，targetstation.txt结构改为
+	<站名1>
+	<站名2>
+* 优化restore程序结构。
+* 增加CSA自动恢复功能
+
+
+V0.3 (Feb.20.2010)
+* 为恢复备份需要,修改备份tar包的结构，新加三个子tar包并打包到原来tar包中
+  stand.tar     对应工作站标准组态文件及用户定义文件，如环境，报警键盘、foxview参数、历史等
+  online.tar    包括/opt/fox/ciocfg、CSA subsystem，checkpoint files
+  offline.tar   包括save all
+  <Station Lbug><date>bak.tar   以上三个文件打包
+* 增加恢复程序备份恢复程序restore v0.2 
+
+
+v0.27 (Feb.7 2010) ---- 象象建议版
+* 增加备份save all 前要求关闭ciocfg的警告。
+* 取消备份AIM历史库时对目录d:\opt\aim\inst的判断。
+* 取消用第三方开源软件7z压缩tar文件，改用compress的方式
+                     
+         
+v0.261  (Feb.1.2010)
+* 修复　/opt/mysaveall不正常复制为/opt/mysaveallold的问题
+
+
+v0.26  (Feb.1.2010)
+* 增加对save all的结果的判断功能。通过判断.Compound_Dir是否为空，来检查save all是否成功。并记录于log中
+* 优化log文件格式及可读性
+
+
+
+v0.25　(Jan.28.2010)
+* 增加对备份文件压缩的功能，将最终的tar文件利用"7z"压缩为ZIP文件，以方便保存及网络复制
+* 删除程序使用的临时文件
+* 合并AW备份列表与WP备份列表为工作站备份列表
+* 根据象象建议，重新命名备份列表文件。当前列表文件命名:
+     WS_list.txt         工作站标准备份文件列表
+     cust_list.txt       用户定义备份文件列表
+     targetstation.txt   备份复制目标站列表  格式必需为：
+                           <站名1>,<目录名1>
+                           <站名2>,<目录名2>
+                           .............
+                                 如：要复制到WP7002的d:\bak01和WP7003的d:\bak73\subbak73
+                           WP7002,bak01
+                           WP7003,bak73\subbak73
+          　　　　　　　　　　(计划在后面的版本优化)
+* Bat代码整理及重新标注
+
+
+
+v0.21	(Jan. 2010 )			
+* 海南80多台机器重新安装，让我萌生了制造批量备份程序的冲动，于是Ia backup for windows就诞生了

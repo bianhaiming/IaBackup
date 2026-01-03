@@ -1,0 +1,8 @@
+2025年3月7日09点56分， 学习 IA Backup for windows station笔记
+
+1, ??,  工作站备份的逻辑过程梳理, #todo，
+2, ??,  Win7数据库在线备份, #todo，
+3, ??, histcsave.exe, start /wait d:\opt\aim\bin\histcsave.exe %%i -f%HISTBAKD%%%i%TDATE%.inp
+4, ??核实,  start /wait sh %SHF%，%SHF%**：变量，指向要执行的 Shell 脚本路径（如 D:\backup\mysh\mysh.sh）
+5，set IFFCUR=d:\usr\fox\sp\IIF.cur，
+

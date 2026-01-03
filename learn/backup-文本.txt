@@ -1,0 +1,342 @@
+:: IA Backup for windows station
+::	V0.54
+:: 	V0.6  May.9.2015
+::  V1.0  Nov.19.2015    BugFix // ADD FCP280
+::	V1.1  Oct.11.2016	del BackupFiles in the Iabackup dir
+::
+::	Weiefng Zhang
+::
+@echo off
+cls
+Title IA BACKUP For Windows V1.1  Weifeng 
+::define
+set pgmdrive=%~d0
+set pgmpath=%~p0
+set myd=%pgmdrive%%pgmpath%
+set SHD=%myd%mysh\
+set SHF=%SHD%mysh.sh
+set TARSTF=%myd%targetstation.txt
+set WSBF=%myd%WS_list.txt
+set CUBF=%myd%cust_list.txt
+set MYNAME=%COMPUTERNAME%
+set TDATE0=%DATE: =-%
+set TDATE=%TDATE0:/=-%
+set STFILE=%myd%stand.tar
+set ONFILE=%myd%online.tar
+set OFFFILE=%myd%offline.tar
+set BAKFD=%myd%backup\
+set HISTBAKD=%myd%\hist\
+set BAKF=%BAKFD%%MYNAME%_%TDATE%bak.tar
+set BAKZF=%BAKF%.zip
+set BAKLOG=%myd%BLOG%TDATE%.log
+set MYSAVEALL=d:\opt\mysaveall
+set SAVEALLD=%MYSAVEALL%\
+set MYTMP=%myd%mytemp.txt
+set CIODIR=d:\opt\fox\ciocfg
+set CKPOINTDIR=d:\usr\fox\sp\files
+set HISTNAME=d:\etc\fox\histln
+set IFFCUR=d:\usr\fox\sp\IIF.cur
+set CSADIR=d:\usr\fox\csa
+set USRENTER=nosuch
+set SALIST=.Compound_Dir
+::end define
+
+
+
+::init
+if not exist %BAKFD% mkdir %BAKFD%
+if not exist %HISTBAKD% mkdir %HISTBAKD%
+tar cvf %STFILE% %0
+tar cvf %ONFILE% %0
+tar cvf %OFFFILE% %0
+tar cvf %BAKF% %0
+tar rvf %BAKF% %WSBF%
+tar rvf %BAKF% %CUBF%
+tar rvf %BAKF% %TARSTF%
+echo             BACKUP Workstation %MYNAME% at %date% %time% > %BAKLOG%
+echo. >>%BAKLOG%
+if exist %SHD% rmdir /s /q %SHD%
+mkdir %SHD%
+cd .>%SHF%
+if exist %BAKZF% move /y %BAKZF% %BAKF%old.zip
+::end init
+
+:: welcome message
+cls
+echo.
+echo "Instructions:"
+echo "The function of the program is to backup Windows XP/WIN7 platform workstation."
+echo "Please do not turn off IA."
+echo.
+echo.
+echo "please press any key to start backup"
+echo.
+echo.
+pause
+
+cls
+:: end welcome message
+
+::Work_station_backup
+echo ##################################### >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo #       workstation BACKUP          # >> %BAKLOG% 
+echo #                                   # >> %BAKLOG%
+echo ##################################### >> %BAKLOG%
+for /f %%i in (%WSBF%) do if exist %%i (
+tar rvf %STFILE% %%i
+echo %%i >>  %BAKLOG%
+) 
+::END workstation backup
+
+
+::control  Win7 database online backup
+::V0.6 ADD  For Win 7 system
+for /f "tokens=1,4 delims= " %%i in (%IFFCUR%) do if "%%j"=="IACTRL" if "%%i"=="%MYNAME%" (
+if exist %CIODIR% tar rvf %ONFILE% %CIODIR%
+if exist %CKPOINTDIR% tar rvf %ONFILE% %CKPOINTDIR%\DB*
+if exist %CKPOINTDIR% tar rvf %ONFILE% %CKPOINTDIR%\BB*
+tar rvf %ONFILE% d:\opt\fox\csa
+echo. >>%BAKLOG%
+echo ##################################### >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo #        CIO Online BACKUP          # >> %BAKLOG% 
+echo #                                   # >> %BAKLOG%
+echo ##################################### >> %BAKLOG% 
+)
+::end  Win7 cio onlinebackup
+
+::control database online backup
+
+for /f "tokens=1,4 delims= " %%i in (%IFFCUR%) do if "%%j"=="AICC7" if "%%i"=="%MYNAME%" (
+if exist %CIODIR% tar rvf %ONFILE% %CIODIR%
+if exist %CKPOINTDIR% tar rvf %ONFILE% %CKPOINTDIR%\DB*
+if exist %CKPOINTDIR% tar rvf %ONFILE% %CKPOINTDIR%\BB*
+tar rvf %ONFILE% d:\opt\fox\csa
+echo. >>%BAKLOG%
+echo ##################################### >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo #        CIO Online BACKUP          # >> %BAKLOG% 
+echo #                                   # >> %BAKLOG%
+echo ##################################### >> %BAKLOG% 
+)
+::end cio onlinebackup
+
+::CSA_BACKUP
+echo csa backup
+for /f "tokens=1,4 delims= " %%i in (%IFFCUR%) do if "%%j"=="ACSA7" if "%%i"=="%MYNAME%" set ISCSA=TRUE
+if "%ISCSA%"=="TRUE" (
+if exist %CSADIR%\csasave (
+xcopy /y %CSADIR%\csasave %CSADIR%\csasaveold\
+rmdir /s /q %CSADIR%\csasave )
+mkdir %CSADIR%\csasave
+echo cd /usr/fox/csa >%SHF%
+echo CSA_Save ./csasave >>%SHF%
+start /wait sh %SHF%
+tar rvf %OFFFILE% %CSADIR%\csasave
+echo. >>%BAKLOG%
+echo ##################################### >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo #           CSA BACKUP              # >> %BAKLOG% 
+echo #                                   # >> %BAKLOG%
+echo ##################################### >> %BAKLOG%
+)
+::end CSA backup
+
+::CPs save all
+echo CPs SAVE all
+cd . > %MYTMP%
+if exist %MYSAVEALL% (
+if exist %MYSAVEALL%old rmdir /s /q %MYSAVEALL%old
+xcopy /y %MYSAVEALL% %MYSAVEALL%old\
+rmdir /s /q %SAVEALLD%
+)
+mkdir %SAVEALLD%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="F270FT"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="Z270FT"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="CP60FT"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="CP4BFT"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="CP40FT"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="MG3B"  echo %%i >> %MYTMP%
+::V0.6 ADD Single CP 
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="FCP270"  echo %%i >> %MYTMP%
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="FCP280"  echo %%i >> %MYTMP%
+::V 1.0 ADD FCP 280FT
+for /f "tokens=2,5 delims= " %%i in (%IFFCUR%) do if "%%j"=="F280FT"  echo %%i >> %MYTMP%
+set IS_SAVE=no
+for /f %%i in (%MYTMP%) do if not "%%i" == "" set IS_SAVE=yes
+if not "%IS_SAVE%" == "yes" goto :notsaveall
+cls
+:reenter
+set USRENTER=n
+color fc
+echo !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+echo !                                                       !
+echo !        Please exit CIO,and then press y or Y          !
+echo !                                                       !
+echo !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+set /p USRENTER=   please press y or Y to start save all:  
+if "%USRENTER%" == "y" goto :mygoon 
+if "%USRENTER%" == "Y" goto :mygoon
+goto :reenter
+:mygoon
+color 07
+cls
+for /f %%i in (%MYTMP%) do if not "%%i" == "" call :MYSAVESH %%i
+:notsaveall
+::End CPs save all
+
+::AIM Historain backup
+echo save AIM historian cfg
+for /f %%i in (%HISTNAME%) do if not "%%i" == "" if not "TES%%i" == "TES" (
+echo Now Saving historian name: %%i 
+start /wait d:\opt\aim\bin\histcsave.exe %%i -f%HISTBAKD%%%i%TDATE%.inp
+ping /n 3 127.1>nul
+cd %myd%
+tar rvf %STFILE% %HISTBAKD%%%i%TDATE%.inp
+tar rvf %STFILE% %HISTBAKD%%%i%TDATE%_del.inp
+echo. >>%BAKLOG%
+echo #################################################################### >> %BAKLOG%
+echo   Historian %%i backup in: %%i%TDATE%.inp      >> %BAKLOG% 
+echo #################################################################### >> %BAKLOG% 
+)
+::end Aim historian backup
+
+::Customer file backup
+echo. >>%BAKLOG%
+echo ##################################### >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo #         customer files            # >> %BAKLOG%
+echo #                                   # >> %BAKLOG%
+echo ##################################### >> %BAKLOG%
+::customer file backup
+for /f %%i in (%CUBF%) do if exist %%i (
+tar rvf %STFILE% %%i
+echo %%i >>  %BAKLOG%
+) 
+::End Customer file backup
+
+::bag and ZIp tar file
+echo Compress Tar file Now Please wait!
+cd %myd%
+tar rvf %BAKF% stand.tar
+tar rvf %BAKF% online.tar
+tar rvf %BAKF% offline.tar
+7za a -tzip %BAKZF% %BAKF%
+echo. >>%BAKLOG%
+echo #################################################################################### >> %BAKLOG%
+echo   zip to %BAKZF%       >> %BAKLOG%
+echo #################################################################################### >> %BAKLOG%
+::end zip tar file
+
+::log backup end time
+echo. >>%BAKLOG%
+echo             BACKUP complete at %time% >> %BAKLOG%
+::end log backup end time
+ 
+::copy to another station
+if exist %TARSTF% for /f "tokens=1,2 delims=," %%i in (%TARSTF%) do call :copyfile %%i %%j
+::end copy to another station
+
+::debug Mode
+ 
+if "%1" == "-debug" (
+echo %myd% > debug.txt
+echo. >> debug.txt
+dir %myd% >>debug.txt
+echo. >> debug.txt
+echo %MYNAME% >> debug.txt
+echo %MYNAME% >> debug.txt
+echo %TDATE0% >> debug.txt
+echo %TDATE% >> debug.txt
+echo %BAKF% >> debug.txt
+echo %BAKZF% >> debug.txt
+echo %MYTMP% >> debug.txt
+echo %BAKLOG% >> debug.txt
+echo. >> debug.txt
+tasklist >> debug.txt
+tar cvf debug.tar debug.txt
+tar rvf debug.tar d:\usr\fox\sp\IIF.cur
+tar rvf debug.tar d:\usr\fox\sp\IIF.prm
+tar rvf debug.tar d:\etc\fox\histln
+tar rvf debug.tar %SHD%
+tar rvf debug.tar %MYTMP%
+tar rvf debug.tar %BAKZF%
+tar rvf debug.tar %BAKF%
+tar rvf debug.tar %BAKLOG%
+tar rvf debug.tar d:\usr\fox\sp\lastinst
+del debug.txt
+)
+::end debug Mode
+
+::delete temp file
+rmdir /s /q %SHD%
+del %MYTMP%
+if exist %BAKZF% del %BAKF%
+cd %myd%
+del stand.tar
+del online.tar
+del offline.tar
+::end delete temp file
+:: delete backup files in the backup dir 
+if exist %BAKZF% del %BAKZF%
+if exist %BAKLOG% del %BAKLOG%
+if exist %HISTBAKD%%%i%TDATE%.inp del %HISTBAKD%%%i%TDATE%.inp
+if exist %HISTBAKD%%%i%TDATE%_del.inp del %HISTBAKD%%%i%TDATE%_del.inp
+
+
+goto :eof
+::##########################################################
+::sub function
+
+::copy files to target station
+:copyfile
+if not "%1" == "" if exist \\%1\IA (
+if not exist \\%1\IA\opt\BACKUPIA mkdir \\%1\IA\opt\BACKUPIA
+if not exist \\%1\IA\opt\BACKUPIA\%MYNAME% mkdir \\%1\IA\opt\BACKUPIA\%MYNAME%
+if exist %BAKZF% copy %BAKZF%  \\%1\IA\opt\BACKUPIA\%MYNAME%
+if not exist %BAKZF% copy %BAKF%  \\%1\IA\opt\BACKUPIA\%MYNAME%
+copy %BAKLOG% \\%1\IA\opt\BACKUPIA\%MYNAME%
+echo. 
+echo #################################################################################### >> %BAKLOG%
+echo   Copy backup file to %1       >> %BAKLOG%
+echo #################################################################################### >> %BAKLOG%
+)
+goto :eof
+
+::save all CPs 
+:MYSAVESH
+if not "%SAVEALLD%%1" == "%SAVEALLD%" (
+if exist %SAVEALLD%%1 rmdir /s /q %SAVEALLD%%1
+mkdir %SAVEALLD%%1
+echo cd /opt/fox/ciocfg/api > %SHF%
+echo save_all %1 /opt/mysaveall/%1 >> %SHF%
+start /wait sh %SHF%
+CALL :CHECKSAVEALL %1
+)
+GOTO :EOF 
+
+::check save all data is correct
+:CHECKSAVEALL
+set ISEMPT=FALSE
+for /f %%i in (%SAVEALLD%%1\%SALIST%) do if not "%%i" == "" set ISEMPT=TRUE
+if "%ISEMPT%"=="FALSE" call :LOGSAERR %1
+if "%ISEMPT%"=="TRUE" (
+tar rvf %OFFFILE% %SAVEALLD%%1
+echo    %1 Save all complete      >> %BAKLOG% 
+)
+goto :eof
+
+::Log save all err to log file
+:LOGSAERR
+echo !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! >> %BAKLOG%
+echo !warning: Saveall %1 error. Please check and manual backup    ! >> %BAKLOG%
+echo !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! >> %BAKLOG%
+goto :eof
+
+::warning user trun off ciocfg
+:WARNOFFCIO
+goto :eof
+
+
+ 

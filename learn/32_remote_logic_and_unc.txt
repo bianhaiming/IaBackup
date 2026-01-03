@@ -1,0 +1,33 @@
+================================================================================
+路径转换与 UNC 逻辑解析 (remote_logic_and_unc.txt)
+Created by bianhaiming
+================================================================================
+
+在 remote_backup.bat 和 collect_backups.bat 中，最关键的逻辑是如何在脚本中实现“本地路径”到“网络路径”的自动转换。
+
+---------- 1. 核心转换黑科技 ----------
+
+逻辑分解:
+set "DRIVE_LETTER=!LOCAL_PATH:~0,1!"
+set "PATH_REST=!LOCAL_PATH:~2!"
+set "UNC_PATH=\\!REMOTE_HOST!\!DRIVE_LETTER!$!PATH_REST!"
+
+* !LOCAL_PATH:~0,1!: 提取变量的第 1 个字符。对于 D:\Backup 来说，就是 D。
+* !LOCAL_PATH:~2!: 提取从第 3 个字符开始的所有内容。对于 D:\Backup 来说，就是 \Backup。
+* 构建管理者共享 (Admin Share): Windows 默认开启驱动器管理者共享，格式为 驱动器号$。
+* 最终结果: 将 D:\Backup 自动转换为 \\1400A1\D$\Backup。
+
+---------- 2. 远程文件同步策略 (xcopy /d /y) ----------
+
+命令执行:
+xcopy /d /y "!REMOTE_PATH!\!LATEST_FILE!" "!DEST_DIR!"
+
+* /d (Date): 极其重要的参数！它表示只复制比目标文件更新的文件。如果目标已存在且文件没变，则跳过，极大节省网络带宽。
+* /y: 覆盖时不提示。
+
+---------- 3. 实时状态反馈 ----------
+
+脚本中使用了 EnableDelayedExpansion (延迟变量扩展)，使得在 for 循环内部可以使用 !STATION! 这种语法来获取实时变化的变量值，而不是循环开始时的旧值。
+
+[提示]:
+工业环境的网络可能不稳定，使用这种 UNC 路径结合 if exist 判断，可以有效避免因网络闪断导致的脚本崩溃。

@@ -1,0 +1,6 @@
+backup/
+BLOG*.log
+RemoteBackup*.log
+Central_Collection*.log
+~$*.doc
+.DS_Store
